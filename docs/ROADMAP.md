@@ -18,7 +18,13 @@
 ## 2 — Lighting and materials
 - [x] Add an initial shadow-map pass with four-tap filtering and a conservative normal-aware bias prototype (runtime validation pending).
 - [ ] Tune shadow bias, distance, resolution, and filtering after in-game tests.
-- [ ] Add a procedural, sky-depth-masked cloud-layer prototype with animated noise and a short ray-march (runtime validation pending).
+- [x] Document the modular material-system architecture and create initial sand/snow asset directories.
+- [ ] Validate the 26.4 terrain vertex interface before implementing terrain displacement.
+- [ ] Add and bind the first sand PBR/height texture set.
+- [ ] Implement basic terrain material sampling, then optional POM.
+- [ ] Prototype geometry displacement with matching shadow/depth behaviour.
+- [ ] Add the snow material set and snow-specific surface treatment.
+- [ ] Add particle-specific material adapters after terrain materials are stable.
 - [ ] Improve water appearance with depth-aware colour, animated surface detail, and reflections where feasible.
 - [ ] Improve cloud volume, lighting, and cloud-shadow integration after the first pass is validated.
 - [ ] Tune translucent materials and emissive blocks.
@@ -46,4 +52,4 @@
 - [ ] Preserve any notices required by the licence and clearly label adapted code.
 - [ ] Add a release ZIP and reproducible installation notes only after the pack loads successfully.
 
-**Current status:** the terrain shadow prototype now has a conservative normal offset, and an original procedural cloud pass has been added. Neither has been validated in Minecraft + Iris yet. The cloud pass is a lightweight starting point, not Bliss's full volumetric system. The FSR experiment is documented in `docs/FSR_EXPERIMENT.md`; the current filter is not AMD FSR.
+**Current status:** the terrain shadow prototype and procedural cloud pass are still awaiting Minecraft + Iris runtime validation. The modular material architecture is documented, with initial sand and snow asset directories ready for texture maps. No PBR/POM or geometry-displacement implementation is claimed complete yet. The FSR experiment is documented in `docs/FSR_EXPERIMENT.md`; the current filter is not AMD FSR.
