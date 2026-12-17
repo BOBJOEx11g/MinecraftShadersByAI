@@ -18,13 +18,11 @@
 ## 2 — Lighting and materials
 - [x] Add an initial shadow-map pass with four-tap filtering and a conservative normal-aware bias prototype (runtime validation pending).
 - [ ] Tune shadow bias, distance, resolution, and filtering after in-game tests.
-- [x] Document the modular material-system architecture and create initial sand/snow asset directories.
-- [ ] Validate the 26.4 terrain vertex interface before implementing terrain displacement.
-- [ ] Add and bind the first sand PBR/height texture set.
-- [ ] Implement basic terrain material sampling, then optional POM.
+- [x] Document the modular material-system architecture and add the sand/snow asset sets.
+- [x] Add Iris custom texture bindings and block material IDs for sand and snow.
+- [x] Implement initial material sampling, normal mapping, roughness/AO response, and 12-step POM in the terrain fragment pass (runtime validation pending).
+- [ ] Validate the 26.4 terrain vertex interface, material IDs, texture UVs, and POM in-game.
 - [ ] Prototype geometry displacement with matching shadow/depth behaviour.
-- [ ] Add the snow material set and snow-specific surface treatment.
-- [ ] Add particle-specific material adapters after terrain materials are stable.
 - [ ] Improve water appearance with depth-aware colour, animated surface detail, and reflections where feasible.
 - [ ] Improve cloud volume, lighting, and cloud-shadow integration after the first pass is validated.
 - [ ] Tune translucent materials and emissive blocks.
@@ -52,4 +50,4 @@
 - [ ] Preserve any notices required by the licence and clearly label adapted code.
 - [ ] Add a release ZIP and reproducible installation notes only after the pack loads successfully.
 
-**Current status:** the terrain shadow prototype and procedural cloud pass are still awaiting Minecraft + Iris runtime validation. The modular material architecture is documented, with initial sand and snow asset directories ready for texture maps. No PBR/POM or geometry-displacement implementation is claimed complete yet. The FSR experiment is documented in `docs/FSR_EXPERIMENT.md`; the current filter is not AMD FSR.
+**Current status:** sand and snow maps are bound to the terrain shader with initial PBR-style shading and POM. This implementation has not yet been runtime-tested; geometry displacement, water, and the broader visual baseline remain future work.
