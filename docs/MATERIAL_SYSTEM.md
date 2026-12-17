@@ -4,13 +4,9 @@
 
 Build one reusable material pipeline for terrain, fluids, particles, entities, and item rendering. Material assets should be replaceable by filename without rewriting the rendering algorithms.
 
-The first material experiments are sand and snow. This document describes the intended architecture; it does not claim that the current prototype already renders these effects.
+The first material experiments are sand and snow. Both AmbientCG map sets are now in the repository, with their source and CC0 licence recorded in `THIRD_PARTY_NOTICES.md`.
 
 ## Asset layout
-
-Place shader-pack-owned PNG maps under `shaders/textures/materials/<material>/`.
-
-Example:
 
 ```text
 shaders/
@@ -30,57 +26,55 @@ shaders/
         ao.png
 ```
 
-Use PNG for Iris custom texture assets. Keep each map's dimensions aligned within a material set. Use documented channel conventions and consistent height-map direction/range. Do not silently mix height ranges or normal-map conventions between materials.
+Use PNG for Iris custom texture assets. Keep each map's dimensions aligned within a material set. Both normal maps use the OpenGL tangent-space convention (+Y green channel). The current atlas-to-material UV conversion assumes standard 16x16 Minecraft block sprites; higher-resolution or unusually sized resource-pack sprites need separate validation.
 
 ## Map roles
 
 - **Albedo:** base colour; colour data, not lighting baked into the image.
 - **Normal:** tangent-space fine surface orientation.
-- **Roughness:** micro-surface roughness; may be packed into a documented channel when appropriate.
+- **Roughness:** micro-surface roughness.
 - **Height:** scalar surface relief used by parallax and, where geometry permits, displacement.
-- **AO:** optional small-scale occlusion; avoid baking large scene shadows into it.
+- **AO:** small-scale occlusion; avoid baking large scene shadows into it.
 
-Metallic is optional for the first sand/snow materials. Snow and sand are non-metallic.
+Metallic is not used for the first sand/snow materials. Both are non-metallic.
 
 ## Texture binding
 
 Iris supports shader-pack textures through `shaders.properties`. Its Iris-exclusive `customTexture.<sampler> = <path>` directive creates a named sampler without replacing the normal terrain atlas sampler. Paths are relative to the `shaders/` directory.
 
-When real assets are added, declare each sampler explicitly and use matching `uniform sampler2D` declarations in the relevant shader programs. Do not add active bindings to files that do not exist yet: a missing texture should not be hidden behind an assumed fallback.
-
-Iris also exposes resource-pack PBR atlases through the `normals` and `specular` samplers. Those atlas maps follow the resource-pack naming and channel standards; they are distinct from this pack's standalone custom material maps.
+The current terrain program binds all five maps for each material. Do not leave active bindings to missing files. The ordinary block atlas remains responsible for alpha cutouts and for blocks that do not use the custom sand/snow materials.
 
 ## Rendering layers
 
-1. **Material lookup:** identify the rendered material and select its map set and parameters.
-2. **Surface shading:** sample albedo, normal, roughness, optional AO, and lighting.
-3. **Parallax:** use the height map to shift texture lookup based on view direction. POM changes the apparent surface, not the mesh silhouette or depth buffer by itself.
-4. **Geometry displacement:** modify existing vertices only where the target pass exposes suitable positions, material identity, and enough mesh density. This changes silhouettes but cannot create arbitrary detail from a sparse quad.
-5. **Pass consistency:** camera, shadow, depth, and relevant translucent passes must agree about any geometric offset to avoid detached shadows, incorrect depth, and visible seams.
+1. **Material lookup:** `block.properties` assigns stable shader material IDs; `mc_Entity.x` passes the ID into `gbuffers_terrain.vsh`.
+2. **Surface shading:** sample albedo, normal, roughness, and AO; build a tangent frame from screen-space derivatives and apply directional diffuse/specular shading.
+3. **Parallax:** the terrain fragment shader currently uses a 12-step parallax occlusion mapping pass driven by the height map. This changes apparent surface relief only; it does not modify geometry or the depth buffer.
+4. **Geometry displacement:** still pending. It requires a validated terrain vertex interface and sufficiently dense geometry; sparse block faces cannot produce detailed silhouettes by moving only their four corners.
+5. **Pass consistency:** any future geometric offset must be shared by camera, shadow, and depth passes to avoid detached shadows, incorrect depth, and seams.
 
 ## Rendering targets
 
-- **Terrain:** first target for sand and snow material experiments.
-- **Particles:** separate particle programs and particle geometry. PBR-style lighting can be useful on particle quads; POM is only worthwhile when the particle surface and UVs provide a meaningful view-dependent depth effect.
+- **Terrain:** first target; sand and snow are now wired into the terrain fragment shader.
+- **Particles:** separate particle programs and particle geometry.
 - **Entities and items:** separate programs and attribute availability must be checked before sharing material code.
 - **Water:** specialized translucent/refraction/reflection path; do not treat it as an ordinary opaque PBR material.
 
-A shared material definition does not mean every rendering pass can use identical shader code. Each target needs a small adapter that supplies its UVs, material identity, tangent basis, and lighting context.
-
 ## Compatibility gate
 
-The repository's existing terrain shaders are an early compatibility-profile prototype. Minecraft 26.4 changed terrain vertex data handling, so do not build displacement on assumptions from the old `gl_Vertex` path. First establish a minimal pack that loads in the exact target Minecraft + Iris + Vulkan setup, then inspect the current Iris terrain interface and validate material identity and vertex attributes.
+The repository's current terrain shaders use the GLSL 1.20 compatibility-style interface. The shader must still be compiled and tested in the exact target Minecraft + Iris setup. The use of `mc_Entity`, `atlasSize`, derivative-built tangent frames, and custom textures needs runtime validation on the target version and graphics backend.
 
-Keep advanced paths optional. Do not require vendor-specific Vulkan extensions or assume that Vulkan automatically exposes hardware ray tracing to shader packs.
+Keep advanced paths optional. Do not require vendor-specific extensions or assume that Vulkan automatically exposes hardware ray tracing to shader packs.
 
-## First implementation sequence
+## Implementation status
 
-- [ ] Validate the current pack and terrain interface on the target 26.4/Iris/Vulkan setup.
-- [ ] Add one sand texture set and bind its maps as named custom textures.
-- [ ] Implement and validate basic material sampling before POM.
-- [ ] Add POM as an optional terrain feature.
-- [ ] Test a controlled geometry-displacement prototype only after the vertex path and shadow pass are understood.
-- [ ] Repeat the material workflow for snow.
+- [x] Add sand and snow texture sets and record provenance.
+- [x] Assign material IDs for sand/red sand and snow-related blocks.
+- [x] Bind the custom material maps in `shaders.properties`.
+- [x] Implement material selection, normal/roughness/AO shading, and initial POM.
+- [ ] Validate shader compilation and texture binding in Minecraft + Iris.
+- [ ] Verify UV scale/orientation and POM direction in-game.
+- [ ] Tune material response and performance.
+- [ ] Prototype geometry displacement only after the terrain vertex path and shadow pass are verified.
 - [ ] Add particle-specific adapters after terrain materials are stable.
 
 ## Validation checklist
