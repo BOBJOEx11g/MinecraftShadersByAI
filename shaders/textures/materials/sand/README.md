@@ -1,13 +1,14 @@
 # Sand material assets
 
-Place the sand PNG maps in this directory when ready:
+This directory contains the Ground080 material maps from AmbientCG:
 
 - `albedo.png`
-- `normal.png`
+- `normal.png` — OpenGL tangent-space convention (+Y green channel)
 - `roughness.png`
 - `height.png`
-- `ao.png` (optional)
+- `ao.png`
 
-Keep map dimensions and UV orientation consistent. See [the material-system guide](../../../../docs/MATERIAL_SYSTEM.md) for channel and integration notes.
+Source: https://ambientcg.com/view?id=Ground080
+Licence: CC0 1.0 Universal.
 
-No texture assets are included yet. The shader must not bind these paths until the corresponding files exist.
+The terrain shader selects this material through `block.properties`, samples the maps through Iris custom textures, and applies parallax occlusion mapping plus normal/roughness/AO shading. Parallax is a fragment effect and does not yet change the block silhouette or depth.
